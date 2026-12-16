@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Log in – CivicTrack{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-story">
+    <span class="eyebrow">Community operations</span>
+    <h1>Make every issue visible.</h1>
+    <p>Report local problems, follow their progress, and help keep your community moving forward.</p>
+    <div class="story-metrics">
+      <div><strong>One</strong><span>shared view</span></div>
+      <div><strong>Clear</strong><span>ownership</span></div>
+      <div><strong>Fast</strong><span>updates</span></div>
+    </div>
+  </section>
+  <section class="auth-panel">
+    <span class="panel-kicker">Welcome back</span>
+    <h2>Sign in to CivicTrack</h2>
+    <form class="form" method="post" action="/login">
+      {% if login_error %}<div class="error-banner">{{ login_error }}</div>{% endif %}
+      <label>Email address <input name="email" type="email" value="{{ form.get('email', '') }}" placeholder="you@example.com" autofocus></label>
+      <label>Password <input name="password" type="password" placeholder="Enter your password"></label>
+      <button class="btn btn-wide" type="submit">Log in <span aria-hidden="true">→</span></button>
+      <p class="auth-switch">New to CivicTrack? <a href="/register">Create an account</a></p>
+    </form>
+  </section>
+</div>
+{% endblock %}

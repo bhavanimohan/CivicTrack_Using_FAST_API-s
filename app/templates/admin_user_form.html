@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Add user – CivicTrack{% endblock %}
+{% block content %}
+<h1>Add a user</h1>
+<form class="card form narrow" method="post" action="/admin/users/new" novalidate>
+  <label>Full name <input name="name" value="{{ form.get('name', '') }}">
+    {% if errors.name %}<em class="error">{{ errors.name }}</em>{% endif %}</label>
+  <label>Email <input name="email" value="{{ form.get('email', '') }}">
+    {% if errors.email %}<em class="error">{{ errors.email }}</em>{% endif %}</label>
+  <label>Password <input name="password" type="password">
+    {% if errors.password %}<em class="error">{{ errors.password }}</em>{% endif %}</label>
+  <label>Role
+    <select name="role">
+      {% for r in roles %}<option value="{{ r.value }}" {{ 'selected' if form.get('role') == r.value }}>{{ 'Head of department (HOD)' if r.value == 'hod' else r.value|capitalize }}</option>{% endfor %}
+    </select>
+    {% if errors.role %}<em class="error">{{ errors.role }}</em>{% endif %}</label>
+  <label>Department (for HOD and staff)
+    <select name="department">
+      <option value="">– none –</option>
+      {% for c in categories %}<option value="{{ c.value }}" {{ 'selected' if form.get('department') == c.value }}>{{ c.value }}</option>{% endfor %}
+    </select>
+    {% if errors.form %}<em class="error">{{ errors.form }}</em>{% endif %}</label>
+  <div class="actions">
+    <button class="btn" type="submit">Create account</button>
+    <a href="/admin/users">Cancel</a>
+  </div>
+</form>
+{% endblock %}

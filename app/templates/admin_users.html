@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Users – CivicTrack{% endblock %}
+{% block content %}
+<h1>Users</h1>
+<p><a class="btn" href="/admin/users/new">Add HOD, staff or admin</a></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.name }}</td><td>{{ u.email }}</td>
+      <td>{{ u.role|upper if u.role == 'hod' else u.role|capitalize }}</td>
+      <td>{{ u.department or '–' }}</td>
+      <td>{% if u.role in ('hod', 'staff') %}
+        <form method="post" action="/admin/users/{{ u.id }}/delete" onsubmit="return confirm('Remove this account?');">
+          <button class="link danger-text" type="submit">Remove</button></form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

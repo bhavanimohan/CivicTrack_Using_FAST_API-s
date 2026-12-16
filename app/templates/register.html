@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create account – CivicTrack{% endblock %}
+{% block content %}
+<h1>Create a citizen account</h1>
+<form class="card form narrow" method="post" action="/register" novalidate>
+  <label>Full name <input name="name" value="{{ form.get('name', '') }}">
+    {% if errors.name %}<em class="error">{{ errors.name }}</em>{% endif %}</label>
+  <label>Email <input name="email" value="{{ form.get('email', '') }}">
+    {% if errors.email %}<em class="error">{{ errors.email }}</em>{% endif %}</label>
+  <label>Password (at least 6 characters) <input name="password" type="password">
+    {% if errors.password %}<em class="error">{{ errors.password }}</em>{% endif %}</label>
+  <div class="actions">
+    <button class="btn" type="submit">Create account</button>
+    <a href="/login">Already registered? Log in</a>
+  </div>
+</form>
+{% endblock %}

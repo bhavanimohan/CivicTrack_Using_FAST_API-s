@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Report an issue' if mode == 'create' else 'Edit complaint' }} – CivicTrack{% endblock %}
+{% block content %}
+<h1>{{ 'Report an issue' if mode == 'create' else 'Edit complaint #' ~ issue.id }}</h1>
+
+<form class="card form" method="post" action="{{ action }}" enctype="multipart/form-data" novalidate>
+  <label>Title
+    <input name="title" value="{{ form.get('title', '') }}" placeholder="e.g. Large pothole near the bus stop">
+    {% if errors.title %}<em class="error">{{ errors.title }}</em>{% endif %}</label>
+
+  <label>Description
+    <textarea name="description" rows="5" placeholder="What is wrong, and how does it affect people?">{{ form.get('description', '') }}</textarea>
+    {% if errors.description %}<em class="error">{{ errors.description }}</em>{% endif %}</label>
+
+  <div class="row">
+    <label>Category
+      <select name="category">
+        {% for c in categories %}<option value="{{ c.value }}" {{ 'selected' if form.get('category') == c.value }}>{{ c.value }}</option>{% endfor %}
+      </select>
+      {% if errors.category %}<em class="error">{{ errors.category }}</em>{% endif %}</label>
+    <label>Location
+      <input name="location" value="{{ form.get('location', '') }}" placeholder="Street, landmark or ward">
+      {% if errors.location %}<em class="error">{{ errors.location }}</em>{% endif %}</label>
+  </div>
+
+  <label>Photo {{ '(required)' if mode == 'create' else '(leave empty to keep the current photo)' }}
+    <input name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+    {% if errors.photo %}<em class="error">{{ errors.photo }}</em>{% endif %}
+    {% if errors and mode == 'create' %}<small>If the form shows errors, choose the photo again.</small>{% endif %}
+  </label>
+  {% if mode == 'edit' and issue.photo_path %}
+    <img class="photo small" src="/static/uploads/{{ issue.photo_path }}" alt="Current photo">
+  {% endif %}
+
+  <div class="actions">
+    <button class="btn" type="submit">{{ 'Submit complaint' if mode == 'create' else 'Save changes' }}</button>
+    <a href="{{ '/' if mode == 'create' else '/issues/' ~ issue.id }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

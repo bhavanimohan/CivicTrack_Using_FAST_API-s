@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CivicTrack{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=2">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="CivicTrack home">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span>Civic<span>Track</span></span>
+    </a>
+    <nav class="main-nav">
+      {% if user %}
+        <a class="nav-link" href="/">Dashboard</a>
+        {% if user.role == 'citizen' %}<a class="btn nav-action" href="/issues/new"><span aria-hidden="true">+</span> Report an issue</a>{% endif %}
+        {% if user.role == 'admin' %}<a class="nav-link" href="/admin/users">Users</a>{% endif %}
+        <span class="who"><span class="avatar">{{ user.name[0]|upper }}</span><span>{{ user.name }}<small>{{ user.role|upper if user.role == 'hod' else user.role|title }}</small></span></span>
+        <form method="post" action="/logout"><button class="link" type="submit">Log out</button></form>
+      {% else %}
+        <a href="/login">Log in</a>
+        <a class="btn" href="/register">Create account</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="container">
+    {% if msg %}<div class="flash ok">{{ msg }}</div>{% endif %}
+    {% if error %}<div class="flash bad">{{ error }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">CivicTrack – report it, track it, get it fixed.</footer>
+</body>
+</html>

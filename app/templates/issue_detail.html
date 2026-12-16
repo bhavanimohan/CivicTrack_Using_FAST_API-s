@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ issue.title }} – CivicTrack{% endblock %}
+{% block content %}
+<a href="/">&larr; Back to dashboard</a>
+
+<article class="card">
+  <h1>{{ issue.title }}</h1>
+  <p>
+    <span class="tag p-{{ issue.priority|lower }}">{{ issue.priority }} priority</span>
+    <span class="tag s-{{ issue.status|lower|replace(' ', '-') }}">{{ issue.status }}</span>
+  </p>
+  {% if issue.photo_path %}
+    <a href="/static/uploads/{{ issue.photo_path }}" target="_blank">
+      <img class="photo" src="/static/uploads/{{ issue.photo_path }}" alt="Photo of the issue"></a>
+  {% endif %}
+  <p class="body">{{ issue.description }}</p>
+  <dl>
+    <dt>Category</dt><dd>{{ issue.category }}</dd>
+    <dt>Location</dt><dd>{{ issue.location }}</dd>
+    <dt>Reported by</dt><dd>{{ issue.reporter.name }} · {{ issue.created_at.strftime('%d %b %Y, %H:%M') }}</dd>
+    <dt>Head of department</dt><dd>{{ issue.hod.name ~ ' (' ~ issue.hod.department ~ ')' if issue.hod else 'Not assigned yet' }}</dd>
+    <dt>Staff</dt><dd>{{ issue.staff.name if issue.staff else 'Not assigned yet' }}</dd>
+    {% if issue.completion_note %}<dt>Staff report</dt><dd>{{ issue.completion_note }}</dd>{% endif %}
+  </dl>
+  {% if can_edit %}
+  <div class="actions">
+    <a class="btn" href="/issues/{{ issue.id }}/edit">Edit</a>
+    <form method="post" action="/issues/{{ issue.id }}/delete" onsubmit="return confirm('Delete this complaint permanently?');">
+      <button class="btn danger" type="submit">Delete</button>
+    </form>
+  </div>
+  {% endif %}
+</article>
+
+{% if can_assign_hod %}
+<section class="card">
+  <h2>Assign to a head of department</h2>
+  {% if hods %}
+  <form class="inline-form" method="post" action="/issues/{{ issue.id }}/assign-hod">
+    <select name="hod_id">
+      {% for h in hods %}<option value="{{ h.id }}" {{ 'selected' if issue.assigned_hod_id == h.id }}>{{ h.name }} – {{ h.department }}</option>{% endfor %}
+    </select>
+    <select name="priority">
+      {% for p in priorities %}<option value="{{ p.value }}" {{ 'selected' if issue.priority == p.value }}>{{ p.value }} priority</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">Assign</button>
+  </form>
+  {% else %}
+  <p>There are no heads of department yet. <a href="/admin/users/new">Create an HOD account</a> first.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_assign_staff %}
+<section class="card">
+  <h2>Assign to a staff member</h2>
+  {% if staff_options %}
+  <form class="inline-form" method="post" action="/issues/{{ issue.id }}/assign-staff">
+    <select name="staff_id">
+      {% for s in staff_options %}<option value="{{ s.id }}" {{ 'selected' if issue.assigned_staff_id == s.id }}>{{ s.name }}</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">Assign</button>
+  </form>
+  {% else %}
+  <p>No staff accounts exist for {{ issue.hod.department }}. An admin can add them under Users.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_start or can_complete %}
+<section class="card">
+  <h2>Your task</h2>
+  {% if can_start %}
+  <form method="post" action="/issues/{{ issue.id }}/start"><button class="btn" type="submit">Start work</button></form>
+  {% endif %}
+  {% if can_complete %}
+  <form class="form" method="post" action="/issues/{{ issue.id }}/complete">
+    <label>Work report for your HOD
+      <textarea name="note" rows="3" placeholder="What did you do to fix it?"></textarea></label>
+    <button class="btn" type="submit">Report work completed</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_set_status %}
+<section class="card">
+  <h2>Update status</h2>
+  {% if issue.status == 'Work Completed' %}<p class="hint">Staff reported the work as done. Verify it, then mark the complaint Resolved.</p>{% endif %}
+  <form class="inline-form" method="post" action="/issues/{{ issue.id }}/status">
+    <select name="status">
+      {% for s in status_choices %}<option value="{{ s.value }}" {{ 'selected' if issue.status == s.value }}>{{ s.value }}</option>{% endfor %}
+    </select>
+    <input name="note" placeholder="Note (optional)">
+    <button class="btn" type="submit">Update</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Progress</h2>
+  <ol class="timeline">
+    {% for log in issue.logs %}
+    <li><strong>{{ log.action }}</strong>
+      <small>{{ log.user.name if log.user else 'Removed user' }} · {{ log.created_at.strftime('%d %b %Y, %H:%M') }}</small></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}
